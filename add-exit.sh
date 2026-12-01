@@ -27,8 +27,10 @@ prompt() {
 [[ -f /usr/local/etc/xray/.keys ]] || die "нет файла /usr/local/etc/xray/.keys"
 [[ -x /usr/local/bin/xray ]] || die "нет /usr/local/bin/xray"
 ver="$(/usr/local/bin/xray version 2>&1 || true)"
-first="${ver%%$'\n'*}"
-printf '%s\n' "$ver" | grep -q "Xray 26.6.27" || die "нужно ядро Xray 26.6.27, сейчас: ${first}"
+case "$ver" in
+  *"Xray 26.6.27"*) ;;
+  *) die "нужно ядро Xray 26.6.27, сейчас: ${ver%%$'\n'*}" ;;
+esac
 
 echo "Текущий файл /root/exit.link не изменяется. Новая клиентская ссылка появится в конце."
 prompt EXIT_LINK "Ссылка выходного сервера"
