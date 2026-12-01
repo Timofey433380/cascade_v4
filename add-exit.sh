@@ -28,8 +28,12 @@ prompt() {
 [[ -x /usr/local/bin/xray ]] || die "нет /usr/local/bin/xray"
 /usr/local/bin/xray version | grep -q "Xray 26.6.27" || die "нужно ядро Xray 26.6.27"
 
+echo "Текущий файл /root/exit.link не изменяется. Новая клиентская ссылка появится в конце."
 prompt EXIT_LINK "Ссылка выходного сервера"
 [[ "$EXIT_LINK" == vless://* && "$EXIT_LINK" != *" "* ]] || die "нужна одна ссылка vless:// без пробелов"
+if ! printf '%s' "$EXIT_LINK" | python3 -c 'import sys; sys.stdin.buffer.read().decode("ascii")'; then
+  die "в ссылке есть символ вне латиницы. Вставьте её ещё раз одной строкой."
+fi
 
 prompt NAME "Имя профиля, две латинские буквы"
 NAME="$(printf '%s' "$NAME" | tr '[:lower:]' '[:upper:]')"
@@ -66,7 +70,10 @@ if len(label) != 2 or not label.isascii() or not label.isalpha():
     die("имя должно быть из двух латинских букв")
 email, show = label.lower(), label.upper()
 
-raw = link_file.read_text().strip()
+try:
+    raw = link_file.read_bytes().decode("ascii").strip()
+except UnicodeDecodeError:
+    die("ссылка содержит символ вне латиницы. Вставьте её ещё раз одной строкой.")
 if not raw.startswith("vless://") or any(ch.isspace() for ch in raw):
     die("нужна одна ссылка vless:// без пробелов")
 rest = raw[8:]
