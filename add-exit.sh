@@ -26,7 +26,9 @@ prompt() {
 [[ -f /usr/local/etc/xray/config.json ]] || die "на этой машине нет конфига Xray. Для пустого входа запускают entry.sh."
 [[ -f /usr/local/etc/xray/.keys ]] || die "нет файла /usr/local/etc/xray/.keys"
 [[ -x /usr/local/bin/xray ]] || die "нет /usr/local/bin/xray"
-/usr/local/bin/xray version | grep -q "Xray 26.6.27" || die "нужно ядро Xray 26.6.27"
+ver="$(/usr/local/bin/xray version 2>&1 || true)"
+first="${ver%%$'\n'*}"
+printf '%s\n' "$ver" | grep -q "Xray 26.6.27" || die "нужно ядро Xray 26.6.27, сейчас: ${first}"
 
 echo "Текущий файл /root/exit.link не изменяется. Новая клиентская ссылка появится в конце."
 prompt EXIT_LINK "Ссылка выходного сервера"
